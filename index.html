@@ -3,23 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Egiftera — Interactive Animated eCards</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <title>Egiftera — AIskyla-Style Interactive eCards & Gifts</title>
   <style>
     :root {
-      --bg-dark: #0d081a;
-      --bg-card: rgba(255, 255, 255, 0.06);
-      --border-glass: rgba(255, 255, 255, 0.14);
-      --accent-rose: #ff4d6d;
-      --accent-gold: #ffd166;
-      --accent-violet: #9d4edd;
-      --text-main: #ffffff;
-      --text-muted: #b8b2cc;
-      --envelope-body: #1c1233;
-      --envelope-flap: #271947;
+      --bg-top: #fdf4ff;
+      --bg-bottom: #eef2ff;
+      --card-bg: #ffffff;
+      --ink: #171526;
+      --sub: #5d5875;
+      --line: #e4dff7;
+      --brand: #6d28d9;
+      --brand-dark: #4c1d95;
+      --rose: #e11d48;
+      --amber: #d97706;
+      --emerald: #059669;
+      --shadow: 0 14px 34px rgba(23, 21, 38, 0.08);
     }
 
     * {
@@ -29,115 +27,683 @@
     }
 
     body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, #faf5ff 45%, var(--bg-bottom) 100%);
+      color: var(--ink);
       min-height: 100vh;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(255, 77, 109, 0.22), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(123, 44, 191, 0.28), transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(255, 209, 102, 0.12), transparent 50%),
-        var(--bg-dark);
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 16px 60px;
-      overflow-x: hidden;
-      position: relative;
+      line-height: 1.5;
     }
 
-    /* Ambient Floating Bokeh Particles */
-    .bokeh-layer {
+    #confettiCanvas {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      z-index: 0;
+      z-index: 50;
+    }
+
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--brand);
+    }
+
+    .tag-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #ede9fe;
+      color: var(--brand-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-main {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-main:hover {
+      background: var(--brand-dark);
+    }
+
+    .btn-soft {
+      background: #f3e8ff;
+      color: var(--brand-dark);
+    }
+
+    .btn-soft:hover {
+      background: #e9d5ff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--sub);
+      border: 1.5px solid var(--line);
+    }
+
+    .btn-outline:hover {
+      color: var(--ink);
+      border-color: #c4b5fd;
+    }
+
+    .step-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .step-tab {
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+      text-align: left;
+      color: var(--sub);
+    }
+
+    .step-tab small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .step-tab span {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .step-tab.active {
+      background: #f5f3ff;
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .step-tab.completed {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: var(--emerald);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card-box {
+      background: var(--card-bg);
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .section-desc {
+      font-size: 0.9rem;
+      color: var(--sub);
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      font: inherit;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--brand);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .templates {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .tpl-btn {
+      background: #ffffff;
+      border: 2px solid var(--line);
+      border-radius: 15px;
+      padding: 13px;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .tpl-btn.selected {
+      background: #f5f3ff;
+      border-color: var(--brand);
+    }
+
+    .tpl-icon {
+      font-size: 1.45rem;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .tpl-name {
+      display: block;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .tpl-hint {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .palette-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .palette-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+
+    .palette-btn.selected {
+      background: #f5f3ff;
+      border-color: var(--brand);
+    }
+
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      min-height: 420px;
+      border-radius: 22px;
+      padding: 26px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #ffffff;
+      position: relative;
       overflow: hidden;
     }
 
-    .bokeh {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(2px);
-      opacity: 0.35;
-      animation: floatUp linear infinite;
+    .stage.theme-berry {
+      background: linear-gradient(145deg, #3b0764 0%, #7e22ce 50%, #db2777 100%);
     }
 
-    @keyframes floatUp {
-      0% { transform: translateY(105vh) scale(0.8); opacity: 0; }
-      20% { opacity: 0.45; }
-      80% { opacity: 0.35; }
-      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    .stage.theme-coral {
+      background: linear-gradient(145deg, #881337 0%, #e11d48 52%, #f97316 100%);
     }
 
-    header, main {
-      position: relative;
-      z-index: 2;
+    .stage.theme-ocean {
+      background: linear-gradient(145deg, #0f172a 0%, #0284c7 52%, #10b981 100%);
+    }
+
+    .stage.theme-sun {
+      background: linear-gradient(145deg, #78350f 0%, #d97706 52%, #eab308 100%);
+    }
+
+    .cover-box,
+    .letter-box {
       width: 100%;
-      max-width: 960px;
+      max-width: 390px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
     }
 
-    header {
+    .seal-badge {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--rose);
+      font-size: 2rem;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 28px;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
     }
 
-    .brand {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 32px;
+    .open-cta {
+      margin-top: 14px;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 800;
+      padding: 11px 22px;
+      border-radius: 999px;
+    }
+
+    .letter-chip {
+      display: inline-block;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #ffffff, var(--accent-gold));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand span {
-      font-size: 11px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
-      background: rgba(255, 209, 102, 0.15);
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      color: var(--accent-gold);
-      -webkit-text-fill-color: var(--accent-gold);
-      padding: 3px 8px;
+      letter-spacing: 0.08em;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
       border-radius: 999px;
+      margin-bottom: 12px;
     }
 
-    .mode-pills {
+    .letter-photo {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .letter-to {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .letter-body {
+      font-size: 0.98rem;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    .letter-from {
+      font-size: 0.9rem;
+      font-style: italic;
+      opacity: 0.92;
+    }
+
+    .share-row {
       display: flex;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-glass);
-      padding: 5px;
-      border-radius: 999px;
-      backdrop-filter: blur(12px);
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    .pill-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.25s ease;
+    .feedback {
+      min-height: 22px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--emerald);
     }
 
-    .pill-btn.active {
-      background: linear-gradient(135deg, var(--accent-rose), #c9184a);
-      color: #fff;
-      box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+    .step-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--line);
     }
 
-    /* Layout Grid */
-    
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2,
+      .field-row,
+      .templates {
+        grid-template-columns: 1fr;
+      }
+      .step-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="logo">
+        <span>🎁 Egiftera</span>
+        <span class="tag-pill">Interactive Studio</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-outline" id="resetAllBtn">Reset</button>
+        <button type="button" class="btn-soft" id="switchViewBtn">Recipient Mode</button>
+      </div>
+    </header>
+
+    <!-- Creator Studio -->
+    <main id="studioView">
+      <nav class="step-tabs" id="stepTabs" aria-label="Creation steps">
+        <button type="button" class="step-tab active" data-step="1">
+          <small>Step 1</small>
+          <span>Card Style</span>
+        </button>
+        <button type="button" class="step-tab" data-step="2">
+          <small>Step 2</small>
+          <span>Message</span>
+        </button>
+        <button type="button" class="step-tab" data-step="3">
+          <small>Step 3</small>
+          <span>Theme &amp; Photo</span>
+        </button>
+        <button type="button" class="step-tab" data-step="4">
+          <small>Step 4</small>
+          <span>Share Link</span>
+        </button>
+      </nav>
+
+      <div class="grid-2">
+        <section class="card-box">
+          <!-- Step 1 -->
+          <div class="step-pane" id="pane1">
+            <h1 class="section-title">Choose an Interactive eCard</h1>
+            <p class="section-desc">Pick how your recipient will experience and open their card.</p>
+
+            <div class="templates">
+              <button type="button" class="tpl-btn selected" data-tpl="envelope">
+                <span class="tpl-icon">✉️</span>
+                <span class="tpl-name">Sealed Envelope</span>
+                <span class="tpl-hint">Tap to break seal &amp; read</span>
+              </button>
+              <button type="button" class="tpl-btn" data-tpl="giftbox">
+                <span class="tpl-icon">🎀</span>
+                <span class="tpl-name">Surprise Gift Box</span>
+                <span class="tpl-hint">Unwrap a celebratory card</span>
+              </button>
+              <button type="button" class="tpl-btn" data-tpl="birthday">
+                <span class="tpl-icon">🎂</span>
+                <span class="tpl-name">Birthday Card</span>
+                <span class="tpl-hint">Festive wishes with confetti</span>
+              </button>
+              <button type="button" class="tpl-btn" data-tpl="keepsake">
+                <span class="tpl-icon">💝</span>
+                <span class="tpl-name">Heartfelt Keepsake</span>
+                <span class="tpl-hint">Warm note for someone special</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-pane hidden" id="pane2">
+            <h2 class="section-title">Write Your Message</h2>
+            <p class="section-desc">Add the recipient's name, your note, and who it's from.</p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="inputTo">To (Recipient)</label>
+                <input type="text" id="inputTo" placeholder="e.g., Riya" maxlength="60" />
+              </div>
+              <div class="field">
+                <label for="inputFrom">From (Sender)</label>
+                <input type="text" id="inputFrom" placeholder="e.g., Souvik" maxlength="60" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inputMessage">Your Note</label>
+              <textarea id="inputMessage" placeholder="Write your message here..." maxlength="700"></textarea>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-pane hidden" id="pane3">
+            <h2 class="section-title">Style &amp; Optional Photo</h2>
+            <p class="section-desc">Pick a color theme, attach an image URL, and choose reveal behavior.</p>
+
+            <div class="field">
+              <label>Color Theme</label>
+              <div class="palette-list">
+                <button type="button" class="palette-btn selected" data-theme="berry">
+                  <span class="dot" style="background: linear-gradient(135deg, #6d28d9, #db2777);"></span>
+                  Berry Glow
+                </button>
+                <button type="button" class="palette-btn" data-theme="coral">
+                  <span class="dot" style="background: linear-gradient(135deg, #e11d48, #f97316);"></span>
+                  Coral Flame
+                </button>
+                <button type="button" class="palette-btn" data-theme="ocean">
+                  <span class="dot" style="background: linear-gradient(135deg, #0284c7, #10b981);"></span>
+                  Ocean Breeze
+                </button>
+                <button type="button" class="palette-btn" data-theme="sun">
+                  <span class="dot" style="background: linear-gradient(135deg, #d97706, #eab308);"></span>
+                  Golden Sun
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inputPhoto">Photo URL (Optional)</label>
+              <input type="url" id="inputPhoto" placeholder="https://example.com/image.jpg" />
+            </div>
+
+            <div class="field">
+              <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
+                <input type="checkbox" id="inputSealed" checked />
+                Keep card sealed until recipient taps Open
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-pane hidden" id="pane4">
+            <h2 class="section-title">Share Your Card Link</h2>
+            <p class="section-desc">Send this link anywhere. Opening it launches the interactive reveal view.</p>
+
+            <label for="shareLinkField">Shareable Link</label>
+            <div class="share-row">
+              <input type="text" id="shareLinkField" readonly />
+              <button type="button" class="btn-main" id="copyBtn">Copy</button>
+            </div>
+            <div class="feedback" id="shareFeedback"></div>
+
+            <div style="margin-top: 14px;">
+              <button type="button" class="btn-soft" id="previewAsRecipientBtn">Test Recipient View</button>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button type="button" class="btn-outline" id="backBtn">← Back</button>
+            <button type="button" class="btn-main" id="nextBtn">Next →</button>
+          </div>
+        </section>
+
+        <section class="card-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <strong>Live Preview</strong>
+            <button type="button" class="btn-outline" style="padding: 6px 12px; font-size: 0.8rem;" id="flipPreviewBtn">
+              Toggle Seal / Open
+            </button>
+          </div>
+
+          <div class="stage theme-berry" id="studioStage">
+            <div class="cover-box" id="studioCover">
+              <div class="seal-badge" id="studioCoverIcon">✉️</div>
+              <div style="font-size: 1.15rem; font-weight: 800;" id="studioCoverTitle">A Card for You</div>
+              <p style="font-size: 0.88rem; opacity: 0.9; margin-top: 6px;">Tap below to open your surprise.</p>
+              <button type="button" class="open-cta" id="studioOpenBtn">Tap to Open</button>
+            </div>
+
+            <div class="letter-box hidden" id="studioCard">
+              <div class="letter-chip" id="studioTplLabel">Sealed Envelope</div>
+              <img id="studioPhoto" class="letter-photo hidden" alt="Card attachment" />
+              <div class="letter-to" id="studioTo">Hi Friend,</div>
+              <div class="letter-body" id="studioMsg">Sending smiles and good vibes your way!</div>
+              <div class="letter-from" id="studioFrom">— From Egiftera</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Recipient View -->
+    <section class="card-box hidden" id="recipientSection">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+        <div>
+          <h2 class="section-title" style="margin-bottom: 2px;">Special eCard</h2>
+          <p class="section-desc" style="margin-bottom: 0;">Made with Egiftera</p>
+        </div>
+        <button type="button" class="btn-soft" id="makeOwnBtn">+ Create Your Own</button>
+      </div>
+
+      <div class="stage theme-berry" id="recStage">
+        <div class="cover-box" id="recCover">
+          <div class="seal-badge" id="recCoverIcon">✉️</div>
+          <div style="font-size: 1.2rem; font-weight: 800;" id="recCoverTitle">You Have a Card!</div>
+          <p style="font-size: 0.9rem; opacity: 0.92; margin-top: 6px;">Tap to open and celebrate.</p>
+          <button type="button" class="open-cta" id="recOpenBtn">Open Card</button>
+        </div>
+
+        <div class="letter-box hidden" id="recCard">
+          <div class="letter-chip" id="recTplLabel">Sealed Envelope</div>
+          <img id="recPhoto" class="letter-photo hidden" alt="Card attachment" />
+          <div class="letter-to" id="recTo">Hi Friend,</div>
+          <div class="letter-body" id="recMsg">Sending smiles and good vibes your way!</div>
+          <div class="letter-from" id="recFrom">— From Egiftera</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TEMPLATES = {
+      envelope: { name: "Sealed Envelope", icon: "✉️", cta: "Tap to Unseal" },
+      giftbox: { name: "Surprise Gift Box", icon: "🎀", cta: "Unwrap Gift" },
+      birthday: { name: "Birthday Card", icon: "🎂", cta: "Celebrate & Open" },
+      keepsake: { name: "Heartfelt Keepsake", icon: "💝", cta: "Open Note" }
+    };
+
+    const THEMES = ["berry", "coral", "ocean", "sun"];
+
+    const state = {
+      step: 1,
+      tpl: "envelope",
+      to: "",
+      from: "",
+      msg: "",
+      theme: "berry",
+      photo: "",
+      sealed: true,
+      openedStudio: false,
+      isRecipient: false,
+      openedRecipient: false
+    };
+
+    // Simple built-in confetti burst
+    const canvas = document.getElementById("confettiCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animFrame = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ["#fde047", "#f472b6", "#60a5fa", "#34d399", "#fb923c", "#c084fc"];
+      particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        w: 6 + Math.random() * 7,
+     
